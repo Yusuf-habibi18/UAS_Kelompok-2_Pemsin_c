@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Prediksi Kelompok Pendapatan Negara</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#f3f5f9;color:#2d3748}
+.container{width:100%;min-height:100vh;padding:30px}
+
+/* HEADER */
+.header{background:#fff;border-radius:20px;padding:25px 35px;margin-bottom:25px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.header h1{font-size:26px;color:#1e293b;margin-bottom:8px}
+.header p{color:#64748b;font-size:14px}
+.project-info{text-align:right}
+.project-info h3{color:#2563eb;margin-bottom:5px}
+.project-info span{color:#64748b;font-size:14px}
+
+/* STATS TOP */
+.stats-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:25px}
+.stat-top-box{background:#fff;border-radius:18px;padding:22px 25px;box-shadow:0 5px 15px rgba(0,0,0,.06);display:flex;align-items:center;gap:18px}
+.stat-top-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-top-icon.blue{background:#eff6ff;color:#2563eb}
+.stat-top-icon.green{background:#f0fdf4;color:#16a34a}
+.stat-top-icon.amber{background:#fffbeb;color:#d97706}
+.stat-top-icon.red{background:#fef2f2;color:#dc2626}
+.stat-top-label{font-size:12px;color:#64748b;margin-bottom:4px}
+.stat-top-val{font-size:22px;font-weight:700;color:#1e293b}
+
+/* TABS */
+.tabs{display:flex;gap:12px;margin-bottom:25px;flex-wrap:wrap}
+.tab-btn{border:none;background:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;transition:.3s;box-shadow:0 5px 15px rgba(0,0,0,.06);font-family:'Poppins',sans-serif;color:#475569}
+.tab-btn i{margin-right:8px}
+.tab-btn:hover{transform:translateY(-3px);color:#2563eb}
+.tab-btn.active{background:#2563eb;color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:20px;padding:30px;box-shadow:0 10px 25px rgba(0,0,0,.08);margin-bottom:25px}
+.card h2{font-size:26px;color:#1e293b;margin-bottom:10px}
+.card>p{color:#64748b;margin-bottom:25px;line-height:1.7}
+.card h3{font-size:16px;color:#1e293b;margin-bottom:12px;margin-top:25px}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;margin-bottom:8px;font-weight:600;color:#334155;font-size:14px}
+.form-group select,.form-group input{width:100%;padding:11px 14px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-family:'Poppins',sans-serif;transition:.3s;background:#fafbfc;color:#1e293b}
+.form-group select:focus,.form-group input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.sl-group{margin-bottom:18px}
+.sl-group label{display:block;margin-bottom:6px;font-weight:600;color:#334155;font-size:14px}
+.sl-row{display:flex;align-items:center;gap:12px}
+.sl-row input[type=range]{flex:1;accent-color:#2563eb}
+.sl-val{min-width:52px;font-weight:700;color:#2563eb;font-size:14px;text-align:right}
+
+.btn-primary{background:#2563eb;color:#fff;border:none;border-radius:12px;padding:13px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:.3s;font-family:'Poppins',sans-serif;display:flex;align-items:center;gap:8px;margin-top:6px}
+.btn-primary:hover{background:#1d4ed8;transform:translateY(-3px);box-shadow:0 8px 18px rgba(37,99,235,.35)}
+
+/* RESULT */
+.result-box{margin-top:20px;padding:20px;background:#eff6ff;border-left:5px solid #2563eb;border-radius:12px;color:#1e3a8a;font-size:14px;line-height:1.7;display:none}
+.result-box.hi{background:#f0fdf4;border-color:#16a34a;color:#14532d}
+.result-box.lo{background:#fef2f2;border-color:#dc2626;color:#7f1d1d}
+.result-box.lm{background:#fefce8;border-color:#d97706;color:#78350f}
+.result-box.um{background:#eff6ff;border-color:#2563eb;color:#1e3a8a}
+.result-label{font-size:22px;font-weight:700;margin-bottom:6px}
+.result-jalur{background:rgba(255,255,255,.6);border-radius:8px;padding:12px;font-size:12px;font-family:'Courier New',monospace;margin-top:12px;line-height:1.9;white-space:pre-line}
+
+/* STATS MODEL */
+.stats-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin:25px 0}
+.stat-box{background:#f8fafc;border-radius:18px;padding:25px;text-align:center;transition:.3s;border:1px solid #e2e8f0}
+.stat-box:hover{transform:translateY(-5px);box-shadow:0 12px 20px rgba(0,0,0,.08)}
+.stat-box i{font-size:30px;color:#2563eb;margin-bottom:12px}
+.stat-box h3{color:#64748b;font-size:14px;margin-bottom:8px}
+.stat-box h2{color:#0f172a;font-size:26px;font-weight:700}
+
+/* TABLE */
+.report-box{margin-top:30px}
+.evaluation-table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:14px;box-shadow:0 5px 15px rgba(0,0,0,.06)}
+.evaluation-table th{background:#2563eb;color:#fff;padding:14px;text-align:center;font-size:14px}
+.evaluation-table td{padding:13px 14px;background:#fff;text-align:center;border-bottom:1px solid #e2e8f0;font-size:14px}
+.evaluation-table tr:hover td{background:#f8fafc}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.pill.hi{background:#dbeafe;color:#1d4ed8}
+.pill.um{background:#dcfce7;color:#15803d}
+.pill.lm{background:#fef9c3;color:#a16207}
+.pill.lo{background:#fee2e2;color:#dc2626}
+
+/* CHART */
+.chart-container{width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;margin-top:20px}
+canvas{max-width:100%}
+
+/* CHART ROW */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:800px){.chart-row{grid-template-columns:1fr}}
+.chart-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:20px}
+.chart-box h3{font-size:15px;color:#1e293b;margin-bottom:15px}
+
+/* INFO BOX */
+.info-box{margin-top:25px;background:#f8fafc;border-radius:15px;padding:20px;border-left:5px solid #2563eb}
+.info-box h3{margin-bottom:10px;color:#1e293b}
+.info-box p,.info-box li{color:#475569;line-height:1.8;font-size:14px}
+
+/* FEATURE BAR */
+.pb-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pb-label{width:130px;font-size:13px;color:#475569;flex-shrink:0}
+.pb-track{flex:1;height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden}
+.pb-fill{height:100%;border-radius:5px;transition:width .6s}
+.pb-val{width:44px;font-size:13px;font-weight:700;text-align:right;flex-shrink:0;color:#1e293b}
+
+/* MODEL INFO */
+.model-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:25px 0}
+.info-item{background:#f8fafc;padding:25px;text-align:center;border-radius:18px;border:1px solid #e2e8f0;transition:.3s}
+.info-item:hover{transform:translateY(-6px);box-shadow:0 10px 20px rgba(0,0,0,.08)}
+.info-item i{font-size:32px;color:#2563eb;margin-bottom:14px}
+.info-item h3{color:#1e293b;margin-bottom:8px}
+.info-item p{color:#64748b;font-size:14px}
+
+/* TREE RULES */
+.rules-box{background:#1e293b;border-radius:14px;padding:20px;font-family:'Courier New',monospace;font-size:12px;white-space:pre-wrap;max-height:320px;overflow-y:auto;line-height:1.9;color:#e2e8f0;margin-top:15px}
+
+/* PROJECT */
+.project-detail{margin-top:20px}
+.project-detail h3{color:#2563eb;margin-top:22px;margin-bottom:10px;font-size:15px}
+.project-detail p{color:#475569;line-height:1.8;font-size:14px}
+.project-detail ul,.project-detail ol{margin-left:22px}
+.project-detail li{margin-bottom:9px;color:#334155;font-size:14px}
+
+/* FOOTER */
+.footer{margin-top:30px;text-align:center;color:#94a3b8;padding:15px;font-size:13px}
+
+/* LOADING */
+.loading{text-align:center;padding:2rem;color:#94a3b8;font-size:14px}
+.err{color:#dc2626;padding:1rem;background:#fef2f2;border-radius:10px;font-size:14px}
+
+@media(max-width:900px){
+  .container{padding:15px}
+  .header{flex-direction:column;text-align:center;gap:15px}
+  .project-info{text-align:center}
+  .header h1{font-size:20px}
+  .card{padding:20px}
+  .tabs{justify-content:center}
+}
+    </style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <h1><i class="fa-solid fa-building-columns" style="color:#2563eb;margin-right:10px"></i>Dashboard Prediksi Kelompok Pendapatan Negara</h1>
+    <p>Menggunakan Metode Supervised Learning &nbsp;·&nbsp; Algoritma Decision Tree &nbsp;·&nbsp; World Bank 2000–2023</p>
+  </div>
+  <div class="project-info">
+    <h3>Machine Learning Project</h3>
+    <span>Decision Tree Classification</span>
+  </div>
+</header>
+
+<!-- STAT CARDS TOP -->
+<div class="stats-top" id="stats-top">
+  <div class="loading" style="grid-column:1/-1">Memuat data dari server...</div>
+</div>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="prediksi"><i class="fa-solid fa-globe"></i>Prediksi</button>
+  <button class="tab-btn" data-tab="evaluasi"><i class="fa-solid fa-chart-line"></i>Evaluasi Model</button>
+  <button class="tab-btn" data-tab="distribusi"><i class="fa-solid fa-chart-pie"></i>Distribusi Data</button>
+  <button class="tab-btn" data-tab="pohon"><i class="fa-solid fa-tree"></i>Pohon Keputusan</button>
+  <button class="tab-btn" data-tab="kelompok"><i class="fa-solid fa-users"></i>Kelompok</button>
+</nav>
+
+<!-- ══ TAB PREDIKSI ══════════════════════════════════════════ -->
+<section id="prediksi" class="tab-content active">
+  <div class="card">
+    <h2>Prediksi Kelompok Pendapatan Negara</h2>
+    <p>Simulasi prediksi berdasarkan model Decision Tree yang telah dilatih menggunakan data indikator perpajakan dan kelompok pendapatan negara dari World Bank.</p>
+
+    <div class="form-grid">
+      <div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-flag" style="color:#2563eb;margin-right:6px"></i>Pilih Negara</label>
+          <select id="inp-country"></select>
+        </div>
+        <div class="sl-group">
+          <label><i class="fa-solid fa-calendar" style="color:#2563eb;margin-right:6px"></i>Tahun Target Fiskal &nbsp;<span class="sl-val" id="v-year">2023</span></label>
+          <div class="sl-row">
+            <input type="range" min="2000" max="2030" value="2023" step="1" id="s-year"
+              oninput="document.getElementById('v-year').textContent=this.value">
+          </div>
+        </div>
+        <div class="sl-group">
+          <label><i class="fa-solid fa-percent" style="color:#2563eb;margin-right:6px"></i>Tax Share (% Anggaran) &nbsp;<span class="sl-val" id="v-tax">65%</span></label>
+          <div class="sl-row">
+            <input type="range" min="0" max="150" value="65" step="1" id="s-tax"
+              oninput="document.getElementById('v-tax').textContent=this.value+'%'">
+          </div>
+        </div>
+        <button class="btn-primary" id="btnPrediksi" onclick="doPrediksi()">
+          <i class="fa-solid fa-play"></i> Jalankan Prediksi
+        </button>
+      </div>
+
+      <div>
+        <h3 style="margin-top:0"><i class="fa-solid fa-chart-bar" style="color:#2563eb;margin-right:6px"></i>Feature Importance</h3>
+        <div id="fi-bars"><div class="loading">Memuat...</div></div>
+        <h3><i class="fa-solid fa-map-pin" style="color:#2563eb;margin-right:6px"></i>Info Region</h3>
+        <div id="region-info" style="font-size:13px;color:#475569;line-height:1.8">Pilih negara untuk melihat region...</div>
+      </div>
+    </div>
+
+    <div class="result-box" id="hasilPrediksi">
+      <div class="result-label" id="result-label"></div>
+      <div id="result-info" style="font-size:13px;margin-bottom:6px"></div>
+      <div class="result-jalur" id="result-jalur"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TAB EVALUASI ══════════════════════════════════════════ -->
+<section id="evaluasi" class="tab-content">
+  <div class="card">
+    <h2>Evaluasi Model Decision Tree</h2>
+    <p>Evaluasi dilakukan untuk mengukur performa model klasifikasi dalam memprediksi kelompok pendapatan negara berdasarkan data yang telah diproses.</p>
+
+    <div class="stats-container" id="eval-stats">
+      <div class="loading" style="grid-column:1/-1">Memuat...</div>
+    </div>
+
+    <div class="report-box">
+      <h3><i class="fa-solid fa-table" style="color:#2563eb;margin-right:6px"></i>Classification Report</h3>
+      <table class="evaluation-table">
+        <thead>
+          <tr><th>Income Group</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Support</th></tr>
+        </thead>
+        <tbody id="classificationReport">
+          <tr><td colspan="5" class="loading">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-grid" style="color:#2563eb;margin-right:6px"></i>Confusion Matrix</h3>
+        <canvas id="confusionMatrixChart" height="220" role="img" aria-label="Confusion matrix stacked bar chart">Confusion matrix</canvas>
+      </div>
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-ruler" style="color:#2563eb;margin-right:6px"></i>Precision vs Recall</h3>
+        <canvas id="precRecChart" height="220" role="img" aria-label="Precision dan recall per kelas">Precision Recall chart</canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TAB DISTRIBUSI ══════════════════════════════════════════ -->
+<section id="distribusi" class="tab-content">
+  <div class="card">
+    <h2>Distribusi Kelompok Pendapatan Negara</h2>
+    <p>Grafik berikut menunjukkan persebaran data negara berdasarkan kategori kelompok pendapatan (Income Group) yang digunakan dalam proses pembelajaran model Decision Tree.</p>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-chart-bar" style="color:#2563eb;margin-right:6px"></i>Distribusi Income Group</h3>
+        <canvas id="incomeChart" height="240" role="img" aria-label="Bar chart distribusi income group">Distribusi income group</canvas>
+      </div>
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-chart-pie" style="color:#2563eb;margin-right:6px"></i>Proporsi per Region</h3>
+        <canvas id="regionChart" height="240" role="img" aria-label="Horizontal bar chart distribusi per region">Distribusi per region</canvas>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-scissors" style="color:#2563eb;margin-right:6px"></i>Train-Test Split (80/20)</h3>
+        <canvas id="splitChart" height="200" role="img" aria-label="Bar chart train test split">Train test split</canvas>
+      </div>
+      <div class="chart-box">
+        <h3><i class="fa-solid fa-circle-nodes" style="color:#2563eb;margin-right:6px"></i>Komposisi Data</h3>
+        <canvas id="donutChart" height="200" role="img" aria-label="Donut chart komposisi income group">Komposisi income group</canvas>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h3>Informasi Data</h3>
+      <p>Data diklasifikasikan ke dalam 4 kategori income group sesuai standar World Bank:</p>
+      <ul style="margin-top:8px">
+        <li><strong>Low Income</strong> — Negara dengan pendapatan nasional bruto rendah</li>
+        <li><strong>Lower Middle Income</strong> — Pendapatan menengah bawah</li>
+        <li><strong>Upper Middle Income</strong> — Pendapatan menengah atas</li>
+        <li><strong>High Income</strong> — Negara berpendapatan tinggi</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TAB POHON KEPUTUSAN ══════════════════════════════════════ -->
+<section id="pohon" class="tab-content">
+  <div class="card">
+    <h2>Model Decision Tree</h2>
+    <p>Decision Tree merupakan algoritma supervised learning yang bekerja dengan membentuk struktur pohon keputusan. Model menentukan klasifikasi berdasarkan aturan yang dibuat dari pola data pelatihan.</p>
+
+    <div class="model-info">
+      <div class="info-item">
+        <i class="fa-solid fa-code-branch"></i>
+        <h3>Jenis Model</h3>
+        <p>Classification Model</p>
+      </div>
+      <div class="info-item">
+        <i class="fa-solid fa-brain"></i>
+        <h3>Metode</h3>
+        <p>Supervised Learning</p>
+      </div>
+      <div class="info-item">
+        <i class="fa-solid fa-tree"></i>
+        <h3>Algoritma</h3>
+        <p>Decision Tree Classifier</p>
+      </div>
+      <div class="info-item">
+        <i class="fa-solid fa-sliders"></i>
+        <h3>Parameter</h3>
+        <p>criterion=entropy, max_depth=4</p>
+      </div>
+    </div>
+
+    <h3><i class="fa-solid fa-chart-bar" style="color:#2563eb;margin-right:6px"></i>Feature Importance</h3>
+    <p style="color:#64748b;font-size:14px;margin-bottom:15px">Seberapa besar pengaruh setiap fitur terhadap keputusan model.</p>
+    <div id="fi-bars-pohon"><div class="loading">Memuat...</div></div>
+
+    <div class="chart-container" style="margin-top:20px">
+      <canvas id="featureChart" height="150" role="img" aria-label="Donut chart feature importance">Feature importance chart</canvas>
+    </div>
+
+    <h3 style="margin-top:25px"><i class="fa-solid fa-terminal" style="color:#2563eb;margin-right:6px"></i>Aturan Pohon Keputusan (export_text)</h3>
+    <p style="color:#64748b;font-size:14px;margin-bottom:0">Output langsung dari <code>export_text(model_dt, feature_names=[...])</code></p>
+    <div class="rules-box" id="rules-box">Memuat aturan pohon...</div>
+  </div>
+</section>
+
+<!-- ══ TAB KELOMPOK ══════════════════════════════════════════ -->
+<section id="kelompok" class="tab-content">
+  <div class="card">
+    <h2>Informasi Proyek dan Kelompok</h2>
+    <p>Dashboard ini dibuat sebagai media visualisasi hasil penelitian machine learning mengenai klasifikasi kelompok pendapatan negara menggunakan metode Supervised Learning dengan algoritma Decision Tree.</p>
+
+    <div class="project-detail">
+      <h3>Judul Penelitian</h3>
+      <p>Prediksi Kelompok Pendapatan Negara Menggunakan Metode Supervised Learning Algoritma Decision Tree</p>
+
+      <h3>Dataset</h3>
+      <p>Dua dataset dari World Bank yang digabungkan (merge):</p>
+      <ul>
+        <li><strong>Share of Central Government Expenditures Funded by Taxes</strong> — data pajak per negara 2000–2023</li>
+        <li><strong>Country Metadata</strong> — data region dan income group per negara</li>
+      </ul>
+
+      <h3>Tujuan Penelitian</h3>
+      <p>Mengembangkan model klasifikasi menggunakan Decision Tree untuk memprediksi kategori pendapatan suatu negara berdasarkan data indikator perpajakan dan informasi wilayah geografis.</p>
+
+      <h3>Metode dan Tools</h3>
+      <ul>
+        <li>Python Programming Language</li>
+        <li>Pandas untuk pengolahan dan merge dataset</li>
+        <li>Scikit-Learn untuk pembangunan model Decision Tree (criterion=entropy, max_depth=4)</li>
+        <li>LabelEncoder untuk encoding fitur region</li>
+        <li>Flask sebagai backend REST API</li>
+        <li>HTML, CSS (Poppins), JavaScript & Chart.js untuk dashboard</li>
+      </ul>
+
+      <h3>Anggota Kelompok</h3>
+      <ol id="anggota-list">
+        <li>Habibi Herbin (202432066)</li>
+        <li>Chelsea Nadia Disty Tiranda (202432092)</li>
+        <li>Nurul Yasilla (202432100)</li>
+        <li>Nadya Nursyifa Anantha (202432101)</li>
+        <li>Yolanda Pramesti (202432103)</li>
+      </ol>
+
+      <h3>Dosen Pengampu</h3>
+      <p>Novia Dewi, ST., M.Kom</p>
+
+      <h3>Cara Menjalankan</h3>
+      <div style="background:#1e293b;border-radius:12px;padding:16px;font-family:'Courier New',monospace;font-size:13px;color:#e2e8f0;line-height:2;margin-top:8px">
+        pip install -r requirements.txt<br>
+        python app.py<br>
+        <span style="color:#34d399">→ Buka http://127.0.0.1:5000</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>© 2026 Machine Learning Project &nbsp;|&nbsp; Decision Tree Classification &nbsp;|&nbsp; Institut Teknologi PLN</p>
+</footer>
+</div>
+
+<script>
+/* ===== DATA NEGARA ===== */
+const COUNTRIES=[{name:'Afghanistan',code:'AFG',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Albania',code:'ALB',region:'Europe & Central Asia'},{name:'Algeria',code:'DZA',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Angola',code:'AGO',region:'Sub-Saharan Africa'},{name:'Argentina',code:'ARG',region:'Latin America & Caribbean'},{name:'Armenia',code:'ARM',region:'Europe & Central Asia'},{name:'Australia',code:'AUS',region:'East Asia & Pacific'},{name:'Austria',code:'AUT',region:'Europe & Central Asia'},{name:'Azerbaijan',code:'AZE',region:'Europe & Central Asia'},{name:'Bangladesh',code:'BGD',region:'South Asia'},{name:'Barbados',code:'BRB',region:'Latin America & Caribbean'},{name:'Belarus',code:'BLR',region:'Europe & Central Asia'},{name:'Belgium',code:'BEL',region:'Europe & Central Asia'},{name:'Belize',code:'BLZ',region:'Latin America & Caribbean'},{name:'Benin',code:'BEN',region:'Sub-Saharan Africa'},{name:'Bhutan',code:'BTN',region:'South Asia'},{name:'Bolivia',code:'BOL',region:'Latin America & Caribbean'},{name:'Bosnia and Herzegovina',code:'BIH',region:'Europe & Central Asia'},{name:'Botswana',code:'BWA',region:'Sub-Saharan Africa'},{name:'Brazil',code:'BRA',region:'Latin America & Caribbean'},{name:'Bulgaria',code:'BGR',region:'Europe & Central Asia'},{name:'Burkina Faso',code:'BFA',region:'Sub-Saharan Africa'},{name:'Burundi',code:'BDI',region:'Sub-Saharan Africa'},{name:'Cambodia',code:'KHM',region:'East Asia & Pacific'},{name:'Cameroon',code:'CMR',region:'Sub-Saharan Africa'},{name:'Canada',code:'CAN',region:'North America'},{name:'Central African Republic',code:'CAF',region:'Sub-Saharan Africa'},{name:'Chad',code:'TCD',region:'Sub-Saharan Africa'},{name:'Chile',code:'CHL',region:'Latin America & Caribbean'},{name:'China',code:'CHN',region:'East Asia & Pacific'},{name:'Colombia',code:'COL',region:'Latin America & Caribbean'},{name:'Costa Rica',code:'CRI',region:'Latin America & Caribbean'},{name:'Croatia',code:'HRV',region:'Europe & Central Asia'},{name:'Cyprus',code:'CYP',region:'Europe & Central Asia'},{name:'Czechia',code:'CZE',region:'Europe & Central Asia'},{name:'Denmark',code:'DNK',region:'Europe & Central Asia'},{name:'Dominican Republic',code:'DOM',region:'Latin America & Caribbean'},{name:'Ecuador',code:'ECU',region:'Latin America & Caribbean'},{name:'Egypt',code:'EGY',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'El Salvador',code:'SLV',region:'Latin America & Caribbean'},{name:'Estonia',code:'EST',region:'Europe & Central Asia'},{name:'Eswatini',code:'SWZ',region:'Sub-Saharan Africa'},{name:'Ethiopia',code:'ETH',region:'Sub-Saharan Africa'},{name:'Fiji',code:'FJI',region:'East Asia & Pacific'},{name:'Finland',code:'FIN',region:'Europe & Central Asia'},{name:'France',code:'FRA',region:'Europe & Central Asia'},{name:'Gabon',code:'GAB',region:'Sub-Saharan Africa'},{name:'Georgia',code:'GEO',region:'Europe & Central Asia'},{name:'Germany',code:'DEU',region:'Europe & Central Asia'},{name:'Ghana',code:'GHA',region:'Sub-Saharan Africa'},{name:'Greece',code:'GRC',region:'Europe & Central Asia'},{name:'Guatemala',code:'GTM',region:'Latin America & Caribbean'},{name:'Honduras',code:'HND',region:'Latin America & Caribbean'},{name:'Hungary',code:'HUN',region:'Europe & Central Asia'},{name:'Iceland',code:'ISL',region:'Europe & Central Asia'},{name:'India',code:'IND',region:'South Asia'},{name:'Indonesia',code:'IDN',region:'East Asia & Pacific'},{name:'Iran',code:'IRN',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Iraq',code:'IRQ',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Ireland',code:'IRL',region:'Europe & Central Asia'},{name:'Israel',code:'ISR',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Italy',code:'ITA',region:'Europe & Central Asia'},{name:'Jamaica',code:'JAM',region:'Latin America & Caribbean'},{name:'Japan',code:'JPN',region:'East Asia & Pacific'},{name:'Jordan',code:'JOR',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Kazakhstan',code:'KAZ',region:'Europe & Central Asia'},{name:'Kenya',code:'KEN',region:'Sub-Saharan Africa'},{name:'Korea, Rep.',code:'KOR',region:'East Asia & Pacific'},{name:'Kyrgyz Republic',code:'KGZ',region:'Europe & Central Asia'},{name:'Lao PDR',code:'LAO',region:'East Asia & Pacific'},{name:'Latvia',code:'LVA',region:'Europe & Central Asia'},{name:'Lebanon',code:'LBN',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Lesotho',code:'LSO',region:'Sub-Saharan Africa'},{name:'Lithuania',code:'LTU',region:'Europe & Central Asia'},{name:'Luxembourg',code:'LUX',region:'Europe & Central Asia'},{name:'Madagascar',code:'MDG',region:'Sub-Saharan Africa'},{name:'Malawi',code:'MWI',region:'Sub-Saharan Africa'},{name:'Malaysia',code:'MYS',region:'East Asia & Pacific'},{name:'Mali',code:'MLI',region:'Sub-Saharan Africa'},{name:'Malta',code:'MLT',region:'Europe & Central Asia'},{name:'Mauritania',code:'MRT',region:'Sub-Saharan Africa'},{name:'Mauritius',code:'MUS',region:'Sub-Saharan Africa'},{name:'Mexico',code:'MEX',region:'Latin America & Caribbean'},{name:'Moldova',code:'MDA',region:'Europe & Central Asia'},{name:'Mongolia',code:'MNG',region:'East Asia & Pacific'},{name:'Morocco',code:'MAR',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Mozambique',code:'MOZ',region:'Sub-Saharan Africa'},{name:'Myanmar',code:'MMR',region:'East Asia & Pacific'},{name:'Namibia',code:'NAM',region:'Sub-Saharan Africa'},{name:'Nepal',code:'NPL',region:'South Asia'},{name:'Netherlands',code:'NLD',region:'Europe & Central Asia'},{name:'New Zealand',code:'NZL',region:'East Asia & Pacific'},{name:'Nicaragua',code:'NIC',region:'Latin America & Caribbean'},{name:'Niger',code:'NER',region:'Sub-Saharan Africa'},{name:'Nigeria',code:'NGA',region:'Sub-Saharan Africa'},{name:'North Macedonia',code:'MKD',region:'Europe & Central Asia'},{name:'Norway',code:'NOR',region:'Europe & Central Asia'},{name:'Oman',code:'OMN',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Pakistan',code:'PAK',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Panama',code:'PAN',region:'Latin America & Caribbean'},{name:'Papua New Guinea',code:'PNG',region:'East Asia & Pacific'},{name:'Paraguay',code:'PRY',region:'Latin America & Caribbean'},{name:'Peru',code:'PER',region:'Latin America & Caribbean'},{name:'Philippines',code:'PHL',region:'East Asia & Pacific'},{name:'Poland',code:'POL',region:'Europe & Central Asia'},{name:'Portugal',code:'PRT',region:'Europe & Central Asia'},{name:'Qatar',code:'QAT',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Romania',code:'ROU',region:'Europe & Central Asia'},{name:'Russian Federation',code:'RUS',region:'Europe & Central Asia'},{name:'Rwanda',code:'RWA',region:'Sub-Saharan Africa'},{name:'Saudi Arabia',code:'SAU',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Senegal',code:'SEN',region:'Sub-Saharan Africa'},{name:'Serbia',code:'SRB',region:'Europe & Central Asia'},{name:'Sierra Leone',code:'SLE',region:'Sub-Saharan Africa'},{name:'Singapore',code:'SGP',region:'East Asia & Pacific'},{name:'South Africa',code:'ZAF',region:'Sub-Saharan Africa'},{name:'Spain',code:'ESP',region:'Europe & Central Asia'},{name:'Sri Lanka',code:'LKA',region:'South Asia'},{name:'Sudan',code:'SDN',region:'Sub-Saharan Africa'},{name:'Sweden',code:'SWE',region:'Europe & Central Asia'},{name:'Switzerland',code:'CHE',region:'Europe & Central Asia'},{name:'Tajikistan',code:'TJK',region:'Europe & Central Asia'},{name:'Tanzania',code:'TZA',region:'Sub-Saharan Africa'},{name:'Thailand',code:'THA',region:'East Asia & Pacific'},{name:'Togo',code:'TGO',region:'Sub-Saharan Africa'},{name:'Trinidad and Tobago',code:'TTO',region:'Latin America & Caribbean'},{name:'Tunisia',code:'TUN',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Turkiye',code:'TUR',region:'Europe & Central Asia'},{name:'Uganda',code:'UGA',region:'Sub-Saharan Africa'},{name:'Ukraine',code:'UKR',region:'Europe & Central Asia'},{name:'United Arab Emirates',code:'ARE',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'United Kingdom',code:'GBR',region:'Europe & Central Asia'},{name:'United States',code:'USA',region:'North America'},{name:'Uruguay',code:'URY',region:'Latin America & Caribbean'},{name:'Uzbekistan',code:'UZB',region:'Europe & Central Asia'},{name:'Venezuela',code:'VEN',region:'Latin America & Caribbean'},{name:'Vietnam',code:'VNM',region:'East Asia & Pacific'},{name:'Yemen',code:'YEM',region:'Middle East, North Africa, Afghanistan & Pakistan'},{name:'Zambia',code:'ZMB',region:'Sub-Saharan Africa'},{name:'Zimbabwe',code:'ZWE',region:'Sub-Saharan Africa'}].sort((a,b)=>a.name.localeCompare(b.name));
+
+/* ===== TABS ===== */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ===== NEGARA DROPDOWN ===== */
+const selEl=document.getElementById('inp-country');
+COUNTRIES.forEach(c=>{
+  const o=document.createElement('option');
+  o.value=c.code; o.textContent=`${c.name} (${c.code})`;
+  selEl.appendChild(o);
+});
+selEl.value='IDN';
+selEl.addEventListener('change',updateRegionInfo);
+function updateRegionInfo(){
+  const c=COUNTRIES.find(x=>x.code===selEl.value);
+  if(c) document.getElementById('region-info').innerHTML=
+    `<i class="fa-solid fa-location-dot" style="color:#2563eb;margin-right:5px"></i><strong>${c.name}</strong><br>
+     <i class="fa-solid fa-earth-asia" style="color:#64748b;margin-right:5px"></i>${c.region}`;
+}
+updateRegionInfo();
+
+/* ===== STATE ===== */
+let SD=null, CHARTS={};
+
+/* ===== LOAD STATS ===== */
+async function loadStats(){
+  try{
+    const r=await fetch('/api/stats');
+    SD=await r.json();
+    renderStatsTop();
+    renderFI();
+    renderEvalStats();
+    renderClassReport();
+    renderCharts();
+    renderRules();
+  }catch(e){
+    document.getElementById('stats-top').innerHTML=
+      '<div class="err" style="grid-column:1/-1"><i class="fa-solid fa-triangle-exclamation"></i> Gagal terhubung ke server Flask. Pastikan <b>python app.py</b> sudah dijalankan.</div>';
+  }
+}
+
+function renderStatsTop(){
+  const d=SD.dataset,m=SD.model;
+  document.getElementById('stats-top').innerHTML=`
+    <div class="stat-top-box"><div class="stat-top-icon blue"><i class="fa-solid fa-earth-americas"></i></div><div><div class="stat-top-label">Total Negara</div><div class="stat-top-val">${d.total_countries}</div></div></div>
+    <div class="stat-top-box"><div class="stat-top-icon green"><i class="fa-solid fa-database"></i></div><div><div class="stat-top-label">Total Baris Data</div><div class="stat-top-val">${d.total_rows.toLocaleString()}</div></div></div>
+    <div class="stat-top-box"><div class="stat-top-icon amber"><i class="fa-solid fa-bullseye"></i></div><div><div class="stat-top-label">Akurasi Model</div><div class="stat-top-val">${m.akurasi}%</div></div></div>
+    <div class="stat-top-box"><div class="stat-top-icon red"><i class="fa-solid fa-calendar"></i></div><div><div class="stat-top-label">Rentang Tahun</div><div class="stat-top-val">${d.year_min}–${d.year_max}</div></div></div>`;
+}
+
+const FI_COLORS={'Region Encoded':'#2563eb','Tax Share':'#10b981','Year':'#f59e0b'};
+function renderFI(){
+  const fi=SD.model.feature_importance;
+  let html='';
+  Object.entries(fi).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+    html+=`<div class="pb-row">
+      <span class="pb-label">${k}</span>
+      <div class="pb-track"><div class="pb-fill" style="width:${v}%;background:${FI_COLORS[k]||'#64748b'}"></div></div>
+      <span class="pb-val">${v}%</span>
+    </div>`;
+  });
+  document.getElementById('fi-bars').innerHTML=html;
+  document.getElementById('fi-bars-pohon').innerHTML=html;
+}
+
+function renderEvalStats(){
+  const m=SD.model;
+  const macro=m.per_class['macro avg']||{};
+  document.getElementById('eval-stats').innerHTML=`
+    <div class="stat-box"><i class="fa-solid fa-bullseye"></i><h3>Accuracy</h3><h2>${m.akurasi}%</h2></div>
+    <div class="stat-box"><i class="fa-solid fa-chart-column"></i><h3>Macro Precision</h3><h2>${macro.precision||'—'}%</h2></div>
+    <div class="stat-box"><i class="fa-solid fa-chart-line"></i><h3>Macro Recall</h3><h2>${macro.recall||'—'}%</h2></div>
+    <div class="stat-box"><i class="fa-solid fa-scale-balanced"></i><h3>Macro F1</h3><h2>${macro.f1||'—'}%</h2></div>`;
+}
+
+const PILL_MAP={'High income':'hi','Low income':'lo','Lower middle income':'lm','Upper middle income':'um'};
+function renderClassReport(){
+  const pc=SD.model.per_class;
+  const classes=['High income','Upper middle income','Lower middle income','Low income'];
+  let html='';
+  classes.forEach(cls=>{
+    const d=pc[cls];
+    if(!d)return;
+    const pk=PILL_MAP[cls]||'um';
+    html+=`<tr>
+      <td><span class="pill ${pk}">${cls}</span></td>
+      <td>${d.precision}%</td><td>${d.recall}%</td><td>${d.f1}%</td><td>${d.support}</td>
+    </tr>`;
+  });
+  document.getElementById('classificationReport').innerHTML=html||'<tr><td colspan="5">Data tidak tersedia</td></tr>';
+}
+
+function renderRules(){
+  document.getElementById('rules-box').textContent=SD.model.tree_rules||'Tidak tersedia';
+}
+
+function renderCharts(){
+  const m=SD.model, d=SD.dataset;
+  const classes=m.classes;
+  const colors={'High income':'#10b981','Upper middle income':'#3b82f6','Lower middle income':'#f59e0b','Low income':'#ef4444'};
+
+  /* Confusion Matrix */
+  const cm=m.confusion_matrix;
+  const tp=cm.map((row,i)=>row[i]);
+  const fp=cm.map((row,i)=>row.reduce((s,v,j)=>j!==i?s+v:s,0));
+  CHARTS.cm=new Chart(document.getElementById('confusionMatrixChart'),{
+    type:'bar',
+    data:{labels:classes.map(c=>c.replace(' income','').replace(' middle','\nmiddle')),
+      datasets:[
+        {label:'True Positive',data:tp,backgroundColor:'#2563eb',borderRadius:6,borderWidth:0},
+        {label:'Salah Klasifikasi',data:fp,backgroundColor:'#ef4444',borderRadius:6,borderWidth:0}
+      ]},
+    options:{responsive:true,plugins:{legend:{display:true,position:'bottom'}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}
+  });
+
+  /* Precision vs Recall */
+  CHARTS.pr=new Chart(document.getElementById('precRecChart'),{
+    type:'bar',
+    data:{labels:classes.map(c=>c.replace(' income','').replace(' middle','\nmiddle')),
+      datasets:[
+        {label:'Precision',data:classes.map(c=>(m.per_class[c]?.precision||0)/100),backgroundColor:'#2563eb',borderRadius:6,borderWidth:0},
+        {label:'Recall',data:classes.map(c=>(m.per_class[c]?.recall||0)/100),backgroundColor:'#10b981',borderRadius:6,borderWidth:0}
+      ]},
+    options:{responsive:true,plugins:{legend:{display:true,position:'bottom'}},scales:{y:{beginAtZero:true,max:1.05}}}
+  });
+
+  /* Income Distribution bar */
+  const idLabels=Object.keys(d.income_dist);
+  const idVals=Object.values(d.income_dist);
+  CHARTS.income=new Chart(document.getElementById('incomeChart'),{
+    type:'bar',
+    data:{labels:idLabels.map(l=>l.replace(' income','').replace(' middle','\nmiddle')),
+      datasets:[{label:'Jumlah Baris',data:idVals,backgroundColor:idLabels.map(l=>colors[l]||'#64748b'),borderRadius:8,borderWidth:0}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+
+  /* Region horizontal bar */
+  const rdLabels=Object.keys(d.region_dist);
+  const rdVals=Object.values(d.region_dist);
+  CHARTS.region=new Chart(document.getElementById('regionChart'),{
+    type:'bar',
+    data:{labels:rdLabels.map(l=>l.replace('& Central Asia','& CA').replace(', North Africa, Afghanistan & Pakistan','').replace('Sub-Saharan','Sub-Saharan')),
+      datasets:[{data:rdVals,backgroundColor:'#2563eb',borderRadius:6,borderWidth:0}]},
+    options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}
+  });
+
+  /* Train-Test Split */
+  const support=classes.map(c=>m.per_class[c]?.support||0);
+  const trainVals=support.map(s=>Math.round(s/0.2*0.8));
+  CHARTS.split=new Chart(document.getElementById('splitChart'),{
+    type:'bar',
+    data:{labels:classes.map(c=>c.replace(' income','').replace(' middle','\nmiddle')),
+      datasets:[
+        {label:'Training (80%)',data:trainVals,backgroundColor:'#2563eb',borderRadius:6,borderWidth:0},
+        {label:'Testing (20%)',data:support,backgroundColor:'#f59e0b',borderRadius:6,borderWidth:0}
+      ]},
+    options:{responsive:true,plugins:{legend:{display:true,position:'bottom'}},scales:{y:{beginAtZero:true}}}
+  });
+
+  /* Donut */
+  CHARTS.donut=new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{labels:idLabels,datasets:[{data:idVals,backgroundColor:idLabels.map(l=>colors[l]||'#64748b'),borderWidth:0}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}}}
+  });
+
+  /* Feature importance donut */
+  const fi=m.feature_importance;
+  CHARTS.feature=new Chart(document.getElementById('featureChart'),{
+    type:'doughnut',
+    data:{labels:Object.keys(fi),datasets:[{data:Object.values(fi),backgroundColor:['#2563eb','#10b981','#f59e0b'],borderWidth:0}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+/* ===== PREDIKSI ===== */
+async function doPrediksi(){
+  const country=COUNTRIES.find(c=>c.code===selEl.value);
+  const year=parseInt(document.getElementById('s-year').value);
+  const tax=parseFloat(document.getElementById('s-tax').value);
+  const hasil=document.getElementById('hasilPrediksi');
+  const btn=document.getElementById('btnPrediksi');
+
+  btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+  btn.disabled=true;
+
+  try{
+    const r=await fetch('/api/predict',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({year,tax_share:tax,region:country.region})
+    });
+    const data=await r.json();
+    if(data.error){hasil.style.display='block';hasil.className='result-box';hasil.innerHTML=`<i class="fa-solid fa-triangle-exclamation"></i> ${data.error}`;return;}
+
+    const cls=data.prediksi;
+    const pk=PILL_MAP[cls]||'um';
+    const topProba=Object.entries(data.probabilitas).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${k}: ${v}%`).join(' &nbsp;·&nbsp; ');
+
+    hasil.style.display='block';
+    hasil.className='result-box '+pk;
+    document.getElementById('result-label').innerHTML=`🎯 ${cls}`;
+    document.getElementById('result-info').innerHTML=`<strong>${country.name}</strong> &nbsp;·&nbsp; Region: ${country.region} &nbsp;·&nbsp; Tax Share: ${tax}% &nbsp;·&nbsp; Tahun: ${year}<br>${topProba}`;
+    document.getElementById('result-jalur').textContent=
+      `Jalur percabangan Decision Tree:\n• Region: ${country.region} (encoded: ${data.region_encoded})\n• Tax Share: ${tax}%\n• Tahun: ${year}\n→ Prediksi akhir: ${cls}`;
+  }catch(e){
+    hasil.style.display='block';
+    hasil.className='result-box';
+    hasil.innerHTML='<i class="fa-solid fa-circle-exclamation"></i> Koneksi ke API Python gagal. Pastikan app.py sudah dijalankan di terminal!';
+  }
+  btn.innerHTML='<i class="fa-solid fa-play"></i> Jalankan Prediksi';
+  btn.disabled=false;
+}
+
+loadStats();
+</script>
+</body>
+</html>
